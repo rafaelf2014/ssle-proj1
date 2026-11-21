@@ -21,3 +21,6 @@ threats/apt-c2/payload.elf
 .DS_Store
 *.swp
 .vscode/
+
+# Go storage db
+storage.db
