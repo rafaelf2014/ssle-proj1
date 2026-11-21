@@ -1,0 +1,23 @@
+# Secrets — never commit (Wazuh admin creds, tokens, etc.)
+.secrets/
+*.secret
+*.pem
+*.key
+
+# Go build artifacts
+/bin/
+*.test
+*.out
+coverage*.txt
+
+# Local scratch / evidence that is large or regenerable
+docs/evidence/*.tmp
+
+# Attack payloads (never commit live binaries)
+threats/apt-c2/payload.elf
+*.elf
+
+# Editor / OS
+.DS_Store
+*.swp
+.vscode/
