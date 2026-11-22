@@ -1,0 +1,22 @@
+<!-- custom Wazuh rules for the lab. loaded on the manager at
+     /var/ossec/etc/rules/local_rules.xml -->
+<group name="ssle,dns,">
+
+  <!-- the protective resolver writes one json object per decision; this base
+       rule just recognises those events -->
+  <rule id="100200" level="3">
+    <decoded_as>json</decoded_as>
+    <field name="msg">dns_decision</field>
+    <description>DNS resolver decision: $(decision) for $(qname)</description>
+  </rule>
+
+  <!-- a sinkhole means the resolver blocked a domain it scored as dangerous;
+       that is the signal worth alerting on -->
+  <rule id="100201" level="10">
+    <if_sid>100200</if_sid>
+    <field name="decision">sinkhole</field>
+    <description>Protective resolver SINKHOLED $(qname) (risk $(score)) reported by $(service_id)</description>
+    <group>attack,phishing,</group>
+  </rule>
+
+</group>

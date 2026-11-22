@@ -27,3 +27,6 @@ storage.db
 
 # docs are built as we go but committed only at the end
 docs/
+
+# threat post-mortems are writeups, committed at the end with docs
+threats/**/post-mortem.md

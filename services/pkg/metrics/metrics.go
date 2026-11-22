@@ -47,6 +47,10 @@ func (m *Metrics) Handler() http.Handler {
 	return promhttp.HandlerFor(m.reg, promhttp.HandlerOpts{})
 }
 
+// Registry lets a service register its own extra collectors (e.g. the resolver's
+// DNS-decision counter) on the same registry that backs /metrics
+func (m *Metrics) Registry() *prometheus.Registry { return m.reg }
+
 // count and latency per request; we label by the matched route instead of the
 // raw path so the cardinality doesn't blow up
 func (m *Metrics) Middleware(next http.Handler) http.Handler {

@@ -61,6 +61,9 @@ func (s *Service) Handle(pattern string, h http.HandlerFunc) {
 
 func (s *Service) Logger() *slog.Logger { return s.log }
 
+// Metrics exposes the metrics handle so a service can register extra collectors
+func (s *Service) Metrics() *metrics.Metrics { return s.metrics }
+
 // sign in to the registry on start, sign out on shutdown
 func (s *Service) EnableRegistry(registryURL string) {
 	s.reg = regclient.New(registryURL, s.RawID, s.Name, s.SelfURL)
