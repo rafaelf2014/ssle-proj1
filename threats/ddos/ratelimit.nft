@@ -1,0 +1,20 @@
+#!/usr/sbin/nft -f
+# per-client rate limit for the DDoS response. new connections to tcp/80 are
+# tracked per source IP; any single IP over the rate gets its excess dropped,
+# so one noisy client can't monopolise the service while others stay served.
+
+add table inet ratelimit
+delete table inet ratelimit
+table inet ratelimit {
+    set throttled {
+        type ipv4_addr
+        flags dynamic
+        timeout 1m
+    }
+    chain input {
+        type filter hook input priority filter; policy accept;
+        tcp dport 80 ct state new \
+            update @throttled { ip saddr limit rate over 10/second burst 5 packets } \
+            drop
+    }
+}
