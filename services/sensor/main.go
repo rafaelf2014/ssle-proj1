@@ -17,7 +17,7 @@ import (
 var httpClient = &http.Client{Timeout: 3 * time.Second}
 
 func main() {
-	id := server.Env("SERVICE_ID", "eu-pt.aveiro-dc1.rack4.k3s-node1.sensor.1")
+	id := server.ResolveID("sensor")
 	addr := server.Env("LISTEN_ADDR", ":5004")
 	selfURL := server.Env("SELF_URL", "http://127.0.0.1:5004")
 	registryURL := server.Env("REGISTRY_URL", "http://127.0.0.1:5050")

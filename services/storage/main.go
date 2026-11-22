@@ -12,7 +12,7 @@ import (
 var db *DB
 
 func main() {
-	id := server.Env("SERVICE_ID", "eu-pt.aveiro-dc1.rack3.k3s-node1.storage.1")
+	id := server.ResolveID("storage")
 	addr := server.Env("LISTEN_ADDR", ":5002")
 	selfURL := server.Env("SELF_URL", "http://127.0.0.1:5002")
 	registryURL := server.Env("REGISTRY_URL", "http://127.0.0.1:5050")

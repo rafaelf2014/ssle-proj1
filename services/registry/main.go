@@ -12,7 +12,7 @@ import (
 var store = NewStore(30 * time.Second)
 
 func main() {
-	id := server.Env("SERVICE_ID", "eu-pt.aveiro-dc1.rack1.k3s-master.registry.1")
+	id := server.ResolveID("registry")
 	addr := server.Env("LISTEN_ADDR", ":5050")
 	selfURL := server.Env("SELF_URL", "http://127.0.0.1:5050")
 

@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 
@@ -112,4 +113,31 @@ func Env(key, def string) string {
 		return v
 	}
 	return def
+}
+
+// work out this instance's hierarchical id
+//
+// if SERVICE_ID is handed to us whole we trust it (that's how the local run
+// works). otherwise we build it from the bits the cluster knows: a
+// region.dc.rack prefix from env, the k3s node the pod landed on, the service
+// name, and the pod name as the instance. that way every replica gets a unique
+// id and the node segment reflects where it's actually running
+func ResolveID(service string) string {
+	if v := os.Getenv("SERVICE_ID"); v != "" {
+		return v
+	}
+	host, _ := os.Hostname()
+	prefix := Env("SERVICE_ID_PREFIX", "eu-pt.aveiro-dc1.rack1")
+	node := firstNonEmpty(os.Getenv("NODE_NAME"), host, "local")
+	instance := firstNonEmpty(os.Getenv("POD_NAME"), host, "1")
+	return strings.Join([]string{prefix, node, service, instance}, ".")
+}
+
+func firstNonEmpty(vals ...string) string {
+	for _, v := range vals {
+		if v != "" {
+			return v
+		}
+	}
+	return ""
 }
