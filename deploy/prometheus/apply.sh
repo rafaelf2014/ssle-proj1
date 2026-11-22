@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# pushes the prometheus config + rules into the prometheus-container and reloads
-# run from the repo root on the host
+# push the prometheus config + rules and reload
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 

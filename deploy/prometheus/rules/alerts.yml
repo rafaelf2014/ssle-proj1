@@ -13,10 +13,8 @@ groups:
 
   - name: latency
     rules:
-      # p95 request latency per service, from the shared histogram
-      # the rate guard matters: at near-idle traffic a couple of slow cold-start
-      # requests dominate the 5m window and push the p95 estimate over the line,
-      # so we only judge latency when a service is actually taking real traffic
+      # p95 latency, only when there's real traffic - at idle a couple of slow
+      # startup requests fake a high p95
       - alert: HighP95Latency
         expr: |
           histogram_quantile(0.95, sum by (le, service) (rate(http_request_duration_seconds_bucket[5m]))) > 0.5

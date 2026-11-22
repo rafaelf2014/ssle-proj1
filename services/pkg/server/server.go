@@ -1,5 +1,4 @@
-// server is the shared bootstrap every service stands on: metrics, health,
-// logging, self-registration and a clean shutdown
+// shared bootstrap for every service: metrics, health, logging, registration, shutdown
 package server
 
 import (
@@ -32,8 +31,7 @@ type Service struct {
 	log     *slog.Logger
 }
 
-// parse the id and wire up /healthz and /metrics; name falls back to the
-// service part of the id
+// parse the id and wire up /healthz and /metrics
 func New(rawID, addr, selfURL string) (*Service, error) {
 	id, err := naming.Parse(rawID)
 	if err != nil {
@@ -109,8 +107,7 @@ func (s *Service) Run(ctx context.Context) error {
 	return srv.Shutdown(shutdownCtx)
 }
 
-// value of key, or def if it's not set; config lives in the env so the same
-// binary runs the same locally or in a container
+// value of key, or def if unset
 func Env(key, def string) string {
 	if v, ok := os.LookupEnv(key); ok {
 		return v
@@ -118,13 +115,8 @@ func Env(key, def string) string {
 	return def
 }
 
-// work out this instance's hierarchical id
-//
-// if SERVICE_ID is handed to us whole we trust it (that's how the local run
-// works). otherwise we build it from the bits the cluster knows: a
-// region.dc.rack prefix from env, the k3s node the pod landed on, the service
-// name, and the pod name as the instance. that way every replica gets a unique
-// id and the node segment reflects where it's actually running
+// build this instance id, use SERVICE_ID if set, else assemble it from the
+// prefix + node + service + pod name
 func ResolveID(service string) string {
 	if v := os.Getenv("SERVICE_ID"); v != "" {
 		return v

@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-# the DDoS response: apply the per-client nftables rate limit on apache-victim,
-# then show one noisy client getting throttled while a second client is fine.
+# apply the nftables rate limit and show one client throttled, the other fine
 set -euo pipefail
 
 VICTIM=apache-victim
 URL="http://10.255.255.22/"
 
+# clear any leftover firewall-drop from a prior Wazuh response so the burst runs
+incus exec "$VICTIM" -- iptables -F 2>/dev/null || true
 echo ">> applying per-client rate limit"
 incus exec "$VICTIM" -- nft -f /etc/nftables-ratelimit.nft
 incus exec "$VICTIM" -- nft list table inet ratelimit | grep "limit rate"

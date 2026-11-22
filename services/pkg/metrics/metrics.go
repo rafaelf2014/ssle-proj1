@@ -17,8 +17,7 @@ type Metrics struct {
 	latency  *prometheus.HistogramVec
 }
 
-// each service gets its own registry so it only ever exposes its own metrics
-// the service id rides along as a constant label so an alert points back at it
+// each service gets its own registry; the service id is a constant label
 func New(serviceID string) *Metrics {
 	labels := prometheus.Labels{"service_id": serviceID}
 	requests := prometheus.NewCounterVec(prometheus.CounterOpts{
@@ -47,12 +46,10 @@ func (m *Metrics) Handler() http.Handler {
 	return promhttp.HandlerFor(m.reg, promhttp.HandlerOpts{})
 }
 
-// Registry lets a service register its own extra collectors (e.g. the resolver's
-// DNS-decision counter) on the same registry that backs /metrics
+// lets a service add its own collectors
 func (m *Metrics) Registry() *prometheus.Registry { return m.reg }
 
-// count and latency per request; we label by the matched route instead of the
-// raw path so the cardinality doesn't blow up
+// count + latency per request, labelled by route
 func (m *Metrics) Middleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		start := time.Now()

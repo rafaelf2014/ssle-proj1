@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# brings up the k3s cluster + docker/registry box on the isolated bridge
-# assumes Phase 0 already ran (incus-default network + k3s profile exist)
-# re-runnable: skips containers that already exist
+# make the k3s cluster + docker/registry box (needs the network + k3s profile)
+# re-runnable: skips boxes that already exist
 set -euo pipefail
 
 REG_IP=10.255.255.10
@@ -41,7 +40,7 @@ done
 incus exec k3s-master -- systemctl restart k3s
 incus exec k3s-node1 -- systemctl restart k3s-agent
 
-# docker + local registry on the build box; daemon must allow the insecure registry to push
+# docker + registry; the daemon has to allow the http registry to push
 incus exec docker -- bash -c 'command -v docker >/dev/null || curl -fsSL https://get.docker.com | sh'
 incus exec docker -- bash -c 'cat > /etc/docker/daemon.json <<EOF
 { "insecure-registries": ["'"$REG_IP"':5000"] }

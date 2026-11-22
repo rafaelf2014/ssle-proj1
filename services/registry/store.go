@@ -28,8 +28,7 @@ func NewStore(ttl time.Duration) *Store {
 	return &Store{ttl: ttl, items: map[string]Instance{}, now: time.Now}
 }
 
-// add or refresh an instance; location comes straight out of the id so it's
-// already pinned to a place
+// add or refresh an instance; location comes from the id
 func (s *Store) Upsert(id, name, url string) error {
 	parsed, err := naming.Parse(id)
 	if err != nil {
@@ -84,7 +83,7 @@ func (s *Store) fresh(in Instance) bool {
 	return s.now().Sub(in.LastSeen) <= s.ttl
 }
 
-// drop anything that's gone quiet past the ttl
+// drop anything thats gone quiet past the ttl
 func (s *Store) reap() {
 	s.mu.Lock()
 	defer s.mu.Unlock()

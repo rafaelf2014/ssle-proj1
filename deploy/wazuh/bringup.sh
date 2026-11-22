@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# stands up the single-node Wazuh SIEM (manager + indexer + dashboard) in its own box
-# run from the host. the indexer (opensearch) is the heavy part, see notes below
+# make the wazuh box and install the siem (manager + indexer + dashboard). slow
 set -euo pipefail
 
 IP=10.255.255.21
@@ -16,9 +15,8 @@ if ! incus info wazuh-container >/dev/null 2>&1; then
 	sleep 8
 fi
 
-# IMPORTANT: give the indexer the cpu to itself during install. with k3s +
-# prometheus running hot the jvm startup overran systemd's start timeout and the
-# installer rolled everything back. stop the rest of the lab first, restart after.
+# IMPORTANT: stop the rest of the lab first so the indexer gets the cpu, or its
+# startup times out and the whole install rolls back:
 #   incus stop k3s-master k3s-node1 docker prometheus-container
 
 incus exec wazuh-container -- bash -c '
@@ -30,6 +28,10 @@ chmod +x wazuh-install.sh
 ./wazuh-install.sh -a -i
 '
 
-echo "done. admin password is in the installer output and in"
-echo "/root/wazuh-install-files.tar (wazuh-passwords.txt). save it to .secrets/."
-echo "dashboard: https://$IP/"
+# stash the admin creds in the git-ignored .secrets/ so they're easy to find later
+cd "$(dirname "$0")/../.."
+mkdir -p .secrets
+incus exec wazuh-container -- bash -c 'cd /root && tar -O -xf wazuh-install-files.tar wazuh-install-files/wazuh-passwords.txt' > .secrets/wazuh-passwords.txt
+chmod 600 .secrets/wazuh-passwords.txt
+
+echo "done. creds saved to .secrets/wazuh-passwords.txt, dashboard at https://$IP/"

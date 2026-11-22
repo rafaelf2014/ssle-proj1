@@ -1,5 +1,4 @@
-// regclient is how a service signs itself into the registry and keeps that
-// entry warm with heartbeats
+// signs a service into the registry and keeps it alive with heartbeats
 package regclient
 
 import (
@@ -62,8 +61,7 @@ func (c *Client) post(ctx context.Context, method, path string) error {
 	return nil
 }
 
-// re-register on every tick until ctx is cancelled; entries go stale on silence,
-// so this doubles as how a dead instance falls off
+// re-register on each tick; the registry drops instances that go quiet
 func (c *Client) StartHeartbeat(ctx context.Context, interval time.Duration) {
 	go func() {
 		t := time.NewTicker(interval)

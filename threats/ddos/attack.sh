@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
-# bounded availability test. caps the target, takes a baseline, then runs the
-# paired load (<= 80 requests total, concurrency 2 each), then restores the caps.
-# prints the numbers for the worksheet. run from the repo root.
+# bounded load test: cap the target, baseline, then the paired burst (<=80 reqs)
 set -euo pipefail
 
 VICTIM=apache-victim
@@ -10,7 +8,7 @@ URL="http://10.255.255.22/"
 cap()   { incus config set $VICTIM limits.cpu=1 limits.memory=256MiB; }
 uncap() { incus config unset $VICTIM limits.cpu || true; incus config unset $VICTIM limits.memory || true; }
 
-# pull the two numbers we care about out of ab's output
+# pull just the lines we care about out of ab output
 ab_run() { # client n c label
 	echo "--- $4 (client $1, n=$2 c=$3) ---"
 	incus exec "$1" -- ab -n "$2" -c "$3" -s 5 "$URL" 2>/dev/null \
@@ -23,7 +21,11 @@ cpu_busy() {
 
 echo "=== capping target (cpu=1, mem=256MiB) ==="
 cap
-sleep 2
+# wait for apache to actually answer before measuring
+for i in $(seq 1 30); do
+	incus exec load-client-a -- curl -fsS --max-time 3 "$URL" >/dev/null 2>&1 && break
+	sleep 2
+done
 
 echo "=== baseline: client-a only, concurrency 1 ==="
 ab_run load-client-a 40 1 baseline
@@ -42,4 +44,4 @@ cpu_busy
 
 echo "=== restoring caps ==="
 uncap
-echo "done."
+echo "done"

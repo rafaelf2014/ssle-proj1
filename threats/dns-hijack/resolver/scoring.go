@@ -1,8 +1,5 @@
 package main
-
-// risk scoring for a domain. each factor is a bounded penalty and they add up to
-// a 0-100 score, which maps to an action. the inputs come from a local feed so
-// the whole thing is deterministic and stays offline.
+// risk scoring for a domain, bounded penalties add up to 0-100, which picks an action
 
 type Attributes struct {
 	Category      string `json:"category"`        // phishing, malware, suspicious, benign, unknown

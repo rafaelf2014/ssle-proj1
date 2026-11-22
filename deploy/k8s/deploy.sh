@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# builds+pushes the images and applies the manifests to k3s
-# run from the repo root on the host
+# build+push the images and apply the k8s manifests
 set -euo pipefail
 
 cd "$(dirname "$0")/../.."

@@ -83,8 +83,7 @@ func handle(w dns.ResponseWriter, r *dns.Msg) {
 	w.WriteMsg(forward(r))
 }
 
-// blocked domains answer with the sinkhole IP so the victim never reaches the
-// phishing host; non-A questions just come back empty
+// blocked domains answer with the sinkhole ip; non-A queries come back empty
 func sinkholeReply(r *dns.Msg, q dns.Question) *dns.Msg {
 	m := new(dns.Msg)
 	m.SetReply(r)
@@ -117,8 +116,7 @@ func logEvent(client, qname, qtype string, bd Breakdown, action Action, known bo
 	case ActionSinkhole:
 		level = slog.LevelError
 	}
-	// key is "decision" not "action": wazuh treats "action" as a reserved
-	// static field and refuses to match it from a json log
+	// key is "decision" not "action": wazuh not like "action"
 	eventsLog.Log(context.Background(), level, "dns_decision",
 		"client", client, "qname", qname, "qtype", qtype,
 		"score", bd.Total, "decision", string(action), "in_feed", known,
@@ -126,8 +124,7 @@ func logEvent(client, qname, qtype string, bd Breakdown, action Action, known bo
 	)
 }
 
-// one JSON object per line, so the wazuh agent can read it as json and alert on
-// the action field
+// one json object per line so wazuh can read it
 func newEventsLogger(path, id string) *slog.Logger {
 	_ = os.MkdirAll(dirOf(path), 0o755)
 	f, err := os.OpenFile(path, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o644)

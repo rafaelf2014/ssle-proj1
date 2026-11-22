@@ -26,8 +26,7 @@ scrape_configs:
       - targets: ["10.255.255.11:30004"]
         labels: { service: sensor }
 
-  # host metrics on the ddos target (cpu saturation shows here, lxcfs makes
-  # node_exporter see the capped single cpu)
+  # cpu of the ddos target (lxcfs shows node_exporter the capped single cpu)
   - job_name: node
     static_configs:
       - targets: ["10.255.255.22:9100"]

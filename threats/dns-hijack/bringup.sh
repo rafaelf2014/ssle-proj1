@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# stands up the DNS-hijack scenario: rogue resolver, fake bank, protective
-# resolver, and a victim box. run from the repo root (incus access required).
+# make the rogue resolver, fake bank, protective resolver and victim boxes
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 
@@ -28,8 +27,7 @@ launch dns-resolver "$RESOLVER_IP"
 launch dns-victim "$VICTIM_IP"
 sleep 6
 
-# give each box a working upstream resolver for apt (the bridge gateway), and
-# get systemd-resolved out of the way on the two that bind port 53
+# point apt at the bridge resolver and free up port 53 on the dns boxes
 prep() {
 	incus exec "$1" -- bash -c '
 		systemctl disable --now systemd-resolved 2>/dev/null || true

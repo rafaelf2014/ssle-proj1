@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# stands up the DDoS scenario: a capped apache target, two ab load clients,
-# node + blackbox exporters wired into prometheus, and a wazuh agent on the
-# target. run from the repo root. caps are applied by attack.sh, not here.
+# make the capped apache target + two load clients + the exporters and agent
+# (attack.sh applies the caps, not this)
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 
@@ -36,18 +35,22 @@ incus exec apache-victim -- bash -c '
 	systemctl restart apache2
 	systemctl enable --now prometheus-node-exporter'
 
-echo ">> apache-victim: wazuh agent + feed access.log"
+echo ">> apache-victim: iptables (for firewall-drop) + wazuh agent + feed access.log"
+incus exec apache-victim -- bash -c 'command -v iptables >/dev/null || (apt-get update -qq && apt-get install -y -qq iptables)'
+bash scripts/wazuh-agent-install.sh apache-victim "$WAZUH_IP"
 incus exec apache-victim -- bash -c '
-set -e
-apt-get install -y -qq gpg curl >/dev/null
-curl -s https://packages.wazuh.com/key/GPG-KEY-WAZUH | gpg --no-default-keyring \
-  --keyring gnupg-ring:/usr/share/keyrings/wazuh.gpg --import && chmod 644 /usr/share/keyrings/wazuh.gpg
-echo "deb [signed-by=/usr/share/keyrings/wazuh.gpg] https://packages.wazuh.com/4.x/apt/ stable main" > /etc/apt/sources.list.d/wazuh.list
-apt-get update -qq
-WAZUH_MANAGER="'"$WAZUH_IP"'" apt-get install -y -qq wazuh-agent
 grep -q "/var/log/apache2/access.log" /var/ossec/etc/ossec.conf || \
 sed -i "s#</ossec_config>#  <localfile>\n    <log_format>syslog</log_format>\n    <location>/var/log/apache2/access.log</location>\n  </localfile>\n</ossec_config>#" /var/ossec/etc/ossec.conf
-systemctl daemon-reload && systemctl enable --now wazuh-agent && systemctl restart wazuh-agent'
+systemctl restart wazuh-agent'
+
+echo ">> manager: install the DoS burst rule + active-response"
+incus file push deploy/wazuh/local_rules.xml wazuh-container/var/ossec/etc/rules/local_rules.xml
+incus file push deploy/wazuh/active-response.conf wazuh-container/tmp/active-response.conf
+incus exec wazuh-container -- bash -c '
+chown wazuh:wazuh /var/ossec/etc/rules/local_rules.xml
+grep -q "rules_id>100400" /var/ossec/etc/ossec.conf || cat /tmp/active-response.conf >> /var/ossec/etc/ossec.conf
+rm -f /tmp/active-response.conf
+systemctl restart wazuh-manager'
 
 echo ">> load clients: ab"
 for c in load-client-a load-client-b; do

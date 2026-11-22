@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# builds every service image and pushes it to the local registry
-# meant to run on the docker box, where the source has been copied to $SRC
+# build every service image and push it to the local registry (runs on the docker box)
 set -euo pipefail
 
 REGISTRY="${REGISTRY:-10.255.255.10:5000}"

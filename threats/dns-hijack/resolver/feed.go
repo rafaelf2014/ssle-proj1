@@ -24,8 +24,7 @@ func LoadFeed(path string) (*Feed, error) {
 	return &f, nil
 }
 
-// what we know about a domain; anything not in the feed is "unknown", which
-// scores low enough to just resolve normally
+// look up a domain; anything not in the feed is "unknown" and scores low
 func (f *Feed) Lookup(domain string) (Attributes, bool) {
 	if a, ok := f.Domains[strings.ToLower(domain)]; ok {
 		return a, true

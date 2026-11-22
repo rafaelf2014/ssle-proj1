@@ -1,7 +1,5 @@
 #!/usr/sbin/nft -f
-# per-client rate limit for the DDoS response. new connections to tcp/80 are
-# tracked per source IP; any single IP over the rate gets its excess dropped,
-# so one noisy client can't monopolise the service while others stay served.
+# per-client rate limit: drop connections from any ip that goes over the rate
 
 add table inet ratelimit
 delete table inet ratelimit

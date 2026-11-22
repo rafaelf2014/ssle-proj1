@@ -1,6 +1,4 @@
-// fake-bank is a deliberately fictional login page for the DNS-hijack demo.
-// no real brand, and submitted creds only ever get appended to a local sink
-// file. it exists so the hijack has somewhere to land.
+// a fake login page for the dns demo; submitted creds just go to a local file
 package main
 
 import (

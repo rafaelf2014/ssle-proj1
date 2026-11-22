@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Brings the five services up locally, exercises the full chain, tears down.
-# Exits non-zero if any step fails. No containers involved.
+# run the five services locally, test the whole chain, tear down. no containers
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
