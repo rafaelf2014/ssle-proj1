@@ -65,7 +65,9 @@ metadata:
   name: storage
   namespace: ssle
 spec:
+  type: NodePort
   selector: { app: storage }
   ports:
     - port: 5002
       targetPort: 5002
+      nodePort: 30002

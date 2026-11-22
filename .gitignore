@@ -24,3 +24,6 @@ threats/apt-c2/payload.elf
 
 # Go storage db
 storage.db
+
+# docs are built as we go but committed only at the end
+docs/
