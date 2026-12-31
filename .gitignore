@@ -33,3 +33,6 @@ threats/**/post-mortem.md
 
 # python bytecode
 __pycache__/
+
+# local planning notes, not part of the repo
+PROJECT_PLAN.md
