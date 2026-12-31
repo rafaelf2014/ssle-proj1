@@ -26,13 +26,19 @@ scrape_configs:
       - targets: ["10.255.255.11:30004"]
         labels: { service: sensor }
 
+  # the protective resolver metrics (dns_decisions_total), up only in the dns scenario
+  - job_name: dns-resolver
+    static_configs:
+      - targets: ["10.255.255.25:5005"]
+        labels: { service: dns-resolver }
+
   # cpu of the ddos target (lxcfs shows node_exporter the capped single cpu)
   - job_name: node
     static_configs:
       - targets: ["10.255.255.22:9100"]
         labels: { host: apache-victim }
 
-  # blackbox probes the apache url from outside: gives us up/down and latency
+  # blackbox probes the apache url from outside, gives us up e down and latency
   - job_name: blackbox-http
     metrics_path: /probe
     params:

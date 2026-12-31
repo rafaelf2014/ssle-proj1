@@ -1,4 +1,5 @@
-GO := /usr/local/go/bin/go
+# use go from PATH if it's there, else fall back to the default install path
+GO := $(shell command -v go 2>/dev/null || echo /usr/local/go/bin/go)
 SERVICES := registry ingestion sensor storage analytics
 
 # container groups
@@ -11,7 +12,7 @@ DDOS       := apache-victim load-client-a load-client-b
 C2         := metasploit-c2 c2-victim
 ALL        := $(SOA) $(MONITORING) $(DNS) $(DDOS) $(C2)
 
-.PHONY: help build test vet smoke report clean \
+.PHONY: help build test vet smoke clean \
         bootstrap monitoring-setup soa-setup dns-setup ddos-setup c2-setup \
         monitoring-up monitoring-down soa-up dns-demo ddos-demo c2-demo \
         lab-down dashboards snapshot restore
@@ -35,9 +36,6 @@ vet:
 
 smoke:
 	./scripts/smoke.sh
-
-report:
-	cd report && latexmk -pdf -interaction=nonstopmode report.tex
 
 clean:
 	rm -rf bin storage.db
@@ -82,9 +80,12 @@ dns-demo:
 ddos-demo:
 	incus start $(MONITORING) $(DDOS) 2>/dev/null || true
 	@sleep 10
-	bash threats/ddos/attack.sh
-	@echo ">> response: block a client with  bash threats/ddos/response.sh"
-	@echo ">> Prometheus alerts: http://10.255.255.20:9090/alerts"
+	@echo ">> heavy flood (cpu endpoint) -- watch response time + cpu climb:"
+	bash threats/ddos/stress.sh
+	@echo ">> graphs:    http://10.255.255.20:9090/classic/graph  (response-time + cpu queries in DEMO-SCRIPT.md)"
+	@echo ">> alerts:    http://10.255.255.20:9090/classic/alerts"
+	@echo ">> baseline (static page, optional): bash threats/ddos/attack.sh"
+	@echo ">> proactive rate-limit response:   bash threats/ddos/response.sh"
 
 c2-demo:
 	incus start $(SIEM) $(C2) 2>/dev/null || true

@@ -31,6 +31,10 @@ echo ">> apache-victim: apache + page + node_exporter + nftables (rule staged, a
 incus exec apache-victim -- bash -c 'apt-get update -qq && apt-get install -y -qq apache2 prometheus-node-exporter nftables curl'
 incus file push threats/ddos/index.html apache-victim/var/www/html/index.html
 incus file push threats/ddos/ratelimit.nft apache-victim/etc/nftables-ratelimit.nft
+# cpu-heavy cgi endpoint for the stress test
+incus exec apache-victim -- bash -c 'command -v python3 >/dev/null || apt-get install -y -qq python3; a2enmod -q cgid'
+incus file push threats/ddos/cgi-bin/work apache-victim/usr/lib/cgi-bin/work
+incus exec apache-victim -- chmod +x /usr/lib/cgi-bin/work
 incus exec apache-victim -- bash -c '
 	systemctl restart apache2
 	systemctl enable --now prometheus-node-exporter'

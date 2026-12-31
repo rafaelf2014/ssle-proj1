@@ -12,7 +12,7 @@ incus exec "$VICTIM" -- nft -f /etc/nftables-ratelimit.nft
 incus exec "$VICTIM" -- nft list table inet ratelimit | grep "limit rate"
 
 echo ">> noisy client floods (throughput should get clamped to the limit)"
-incus exec load-client-a -- ab -r -n 60 -c 6 -s 2 "$URL" 2>/dev/null | grep -E "Requests per second"
+incus exec load-client-a -- ab -r -n 40 -c 2 -s 2 "$URL" 2>/dev/null | grep -E "Requests per second"
 
 echo ">> offending IP is now tracked/throttled:"
 incus exec "$VICTIM" -- nft list set inet ratelimit throttled | grep -A2 elements || true

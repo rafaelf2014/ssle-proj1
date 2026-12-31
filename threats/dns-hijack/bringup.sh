@@ -67,7 +67,7 @@ After=network.target
 [Service]
 ExecStart=/usr/local/bin/dns-resolver
 Environment=SERVICE_ID=eu-pt.aveiro-dc1.rack5.dns-resolver.dns-resolver.1
-Environment=DNS_ADDR='"$RESOLVER_IP"':53
+Environment=DNS_ADDR=:53
 Environment=LISTEN_ADDR=:5005
 Environment=SELF_URL=http://'"$RESOLVER_IP"':5005
 Environment=REGISTRY_URL=http://10.255.255.11:30050

@@ -39,7 +39,7 @@
     <description>web request from $(srcip)</description>
   </rule>
 
-  <!-- burst from one ip = flood. threshold is illustrative (15 in 10s) -->
+  <!-- burst from one ip = flood. threshold: 15 requests in 10s -->
   <rule id="100400" level="10" frequency="15" timeframe="10">
     <if_matched_sid>100401</if_matched_sid>
     <same_source_ip />

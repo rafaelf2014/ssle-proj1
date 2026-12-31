@@ -30,3 +30,6 @@ docs/
 
 # threat post-mortems are writeups, committed at the end with docs
 threats/**/post-mortem.md
+
+# python bytecode
+__pycache__/
